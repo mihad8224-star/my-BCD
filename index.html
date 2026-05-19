@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>get your book</title>
+    <style>
+        :root {
+            --primary: #0f172a;    
+            --accent: #2563eb;     
+            --bg: #f1f5f9;         
+            --card-bg: #ffffff;    
+            --text: #1e293b;       
+            --border: #cbd5e1;     
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* PAGE DE CONNEXION / INSCRIPTION REUSSIE ET DECOREE */
+        #authPage {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(15, 23, 42, 0.8), rgba(30, 58, 138, 0.85)), url('https://unsplash.com');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999; /* Couvre tout le site au début */
+            transition: opacity 0.5s ease;
+        }
+
+        .auth-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-sizing: border-box;
+            backdrop-filter: blur(5px);
+        }
+
+        .auth-container h2 { margin: 0 0 10px 0; color: #1e3a8a; font-size: 28px; }
+        .auth-container p { color: #64748b; margin: 0 0 25px 0; font-size: 14px; }
+
+        .auth-form { display: flex; flex-direction: column; gap: 15px; text-align: left; }
+        .auth-form label { font-weight: 600; font-size: 13px; color: #475569; }
+        .auth-form input { padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #f8fafc; }
+        .auth-form input:focus { border-color: var(--accent); outline: none; }
+
+        .auth-btn {
+            background-color: var(--accent); color: white; border: none; padding: 12px;
+            border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px;
+            transition: background 0.2s;
+        }
+        .auth-btn:hover { background-color: #1d4ed8; }
+
+        .auth-switch { margin-top: 20px; font-size: 14px; color: #475569; }
+        .auth-switch span { color: var(--accent); cursor: pointer; font-weight: 600; }
+        .auth-switch span:hover { text-decoration: underline; }
+
+        /* CONTENU DE LA BIBLIOTHEQUE (Masqué au début) */
+        #mainContent {
+            width: 100%;
+            display: none; /* S'affiche après connexion */
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 80px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white;
+            width: 100%;
+            padding: 40px 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        header h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: 1px; }
+        
+        .logout-btn {
+            position: absolute; right: 20px; top: 43px;
+            background: rgba(255,255,255,0.2); border: none; color: white;
+            padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: 600;
+        }
+        .logout-btn:hover { background: rgba(255,255,255,0.3); }
+
+        .container { max-width: 1100px; width: 90%; margin: 30px auto; display: flex; flex-direction: column; gap: 35px; }
+
+        .welcome-box {
+            background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)), url('https://unsplash.com');
+            background-size: cover; background-position: center; border-radius: 15px; padding: 35px; text-align: center; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        .welcome-box h2 { color: #1e3a8a; margin-top: 0; font-size: 24px; }
+        .welcome-box p { font-size: 16px; color: #475569; max-width: 600px; margin: 10px auto 0 auto; line-height: 1.6; }
+
+        .admin-section { background: var(--card-bg); padding: 25px; border-radius: 12px; border: 2px solid var(--accent); display: none; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+        .admin-form { display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 220px; }
+        .form-group label { font-weight: 600; font-size: 13px; color: #475569; }
+        .form-group input, .form-group select { padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #f8fafc; }
+        .insert-btn { background-color: var(--accent); color: white; border: none; padding: 11px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+
+        .category-section { background: var(--card-bg); padding: 30px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+        .category-title { font-size: 22px; margin-top: 0; color: #1e3a8a; border-bottom: 3px solid #e2e8f0; padding-bottom: 12px; font-weight: 700; }
+        
+        .book-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 30px; margin-top: 25px; padding-bottom: 10px; border-bottom: 8px solid #94a3b8; border-radius: 0 0 4px 4px; }
+        .book-card { background: var(--card-bg); border: 1px solid #e2e8f0; border-radius: 4px 12px 12px 4px; padding: 12px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; align-items: center; box-shadow: 3px 5px 10px rgba(0,0,0,0.08); border-left: 5px solid var(--accent); }
+        .book-card:hover { transform: translateY(-8px) rotate(-1deg); box-shadow: 5px 15px 20px rgba(0,0,0,0.15); }
+        .cover-container { width: 125px; height: 175px; border-radius: 2px 6px 6px 2px; overflow: hidden; margin-bottom: 12px; box-shadow: 2px 4px 8px rgba(0,0,0,0.2); background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; }
+        .book-cover-img { width: 100%; height: 100%; object-fit: cover; }
+        .default-cover { font-size: 55px; }
+        .book-title { font-weight: 600; font-size: 14px; color: var(--text); line-height: 1.3; }
+
+        .reader-section { background: var(--card-bg); padding: 25px; border-radius: 12px; border: 1px solid var(--border); display: none; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .reader-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .reader-buttons { display: flex; gap: 10px; }
+        .download-btn { background-color: #10b981; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .close-btn { background-color: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .iframe-container { width: 100%; height: 650px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+        iframe { width: 100%; height: 100%; border: none; }
+        .no-results { color: #94a3b8; font-style: italic; grid-column: 1/-1; text-align: center; padding: 15px 0; }
+
+        .admin-toggle-btn { position: fixed; bottom: 20px; right: 20px; background-color: #1e293b; color: white; border: none; padding: 12px 18px; border-radius: 30px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 10px rgba(0,0,0,0.15); z-index: 99; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. LA PAGE DE CONNEXION / INSCRIPTION -->
+    <div id="authPage">
+        <div class="auth-container">
+            <h2 id="authTitle">Se Connecter</h2>
+            <p id="authSubtitle">Accédez à la bibliothèque numérique</p>
+            
+            <form class="auth-form" onsubmit="handleAuth(event)">
+                <label>Adresse Gmail / Email :</label>
+                <input type="email" id="authEmail" placeholder="exemple@gmail.com" required>
+                
+                <label>Mot de passe :</label>
+                <input type="password" id="authPassword" placeholder="••••••••" required>
+                
+                <button type="submit" class="auth-btn" id="authSubmitBtn">Connexion</button>
+            </form>
+            
+            <div class="auth-switch">
+                <span id="authSwitchLink" onclick="switchAuthMode()">Pas encore de compte ? S'inscrire</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. LE CONTENU DE VOTRE SITE (CACHE AU DEBUT) -->
+    <div id="mainContent">
+        <header>
+            <h1>Get your book.com</h1>
+            <button class="logout-btn" onclick="logout()">Se déconnecter 🚪</button>
+        </header>
+
+        <div class="container">
+            <div class="welcome-box">
+                <h2>📚 Bienvenue dans ma Bibliothèque Privée</h2>
+                <p>Découvrez mes créations littéraires en libre accès. Choisissez un ouvrage ci-dessous pour lancer la liseuse interactive intégrée ou téléchargez-le pour le lire sur votre appareil préféré.</p>
+            </div>
+            
+            <!-- ESPACE CRÉATEUR SÉCURISÉ (admin123) -->
+            <section class="admin-section" id="adminSection">
+                <h2 style="margin-top:0; font-size:18px; color:var(--accent);">⚙️ Espace Créateur : Insérer un nouveau livre</h2>
+                <form class="admin-form" onsubmit="insertNewBook(event)">
+                    <div class="form-group">
+                        <label>1. Fichier du livre (PDF) :</label>
+                        <input type="file" id="fileInput" accept=".pdf" required>
+                    </div>
+                    <div class="form-group">
+                        <label>2. Image de couverture (Photo) :</label>
+                        <input type="file" id="coverInput" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>3. Titre du livre :</label>
+                        <input type="text" id="bookTitle" placeholder="Ex: Mon Chef-d'œuvre" required>
+                    </div>
+                    <div class="form-group">
+                        <label>4. Langue / Rayon :</label>
+                        <select id="bookLang">
+                            <option value="fr">Français 🇫🇷</option>
+                            <option value="en">English 🇬🇧</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="insert-btn">Insérer le livre</button>
+                </form>
+            </section>
+
+            <!-- LISEUSE -->
+            <section class="reader-section" id="readerSection">
+                <div class="reader-header">
+                    <h2 id="currentTitle" style="margin:0; font-size:20px; color:#1e3a8a;">Lecture...</h2>
+                    <div class="reader-buttons">
+                        <a id="downloadLink" href="#" download=""><button class="download-btn">📥 TÉLÉCHARGER LE PDF</button></a>
+                        <button class="close-btn" onclick="closeReader()">Fermer ✕</button>
+                    </div>
+                </div>
+                <div class="iframe-container">
+                    <iframe id="pdfViewer" src=""></iframe>
+                </div>
+            </section>
+
+            <!-- RAYONS D'ÉTAGÈRES -->
+            <section class="category-section">
+                <h2 class="category-title">🇫🇷 Livres en Français</h2>
+                <div class="book-list" id="list-fr"></div>
+            </section>
+
+            <section class="category-section">
+                <h2 class="category-title">🇬🇧 English Books</h2>
+                <div class="book-list" id="list-en"></div>
+            </section>
+        </div>
+
+        <button class="admin-toggle-btn" onclick="checkAdminPassword()">🔒 Accès Créateur</button>
+    </div>
+
+    <script>
+        let catalog = [];
+        let users = [];
+        let isSignUpMode = false;
+        let isAdminAuthenticated = false;
+
+        // Chargement initial des données
+        window.onload = function() {
+            // Charger les livres sauvés
+            const savedCatalog = localStorage.getItem('myScribdCatalog');
+            if (savedCatalog) { catalog = JSON.parse(savedCatalog); }
+            updateCatalogDisplay();
+
+            // Charger les utilisateurs inscrits
+            const savedUsers = localStorage.getItem('myScribdUsers');
+            if (savedUsers) { users = JSON.parse(savedUsers); }
+        };
+
+        // GESTION DU LOGIN / SIGN IN
+        function switchAuthMode() {
+            isSignUpMode = !isSignUpMode;
+            const title = document.getElementById('authTitle');
+            const btn = document.getElementById('authSubmitBtn');
+            const link = document.getElementById('authSwitchLink');
+            
+            if(isSignUpMode) {
+                title.textContent = "S'inscrire";
+                btn.textContent = "Créer un compte";
+                link.textContent = "Déjà un compte ? Se connecter";
+            } else {
+                title.textContent = "Se Connecter";
+                btn.textContent = "Connexion";
+                link.textContent = "Pas encore de compte ? S'inscrire";
+            }
+        }
+
+        function handleAuth(event) {
+            event.preventDefault();
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+
+            if (isSignUpMode) {
+                // INSCRIPTION (Sign In)
+                const userExists = users.some(u => u.email === email);
+                if (userExists) {
+                    alert("Cette adresse email possède déjà un compte.");
+                    return;
+                }
+                users.push({ email: email, password: password });
+                localStorage.setItem('myScribdUsers', JSON.stringify(users));
+                alert("Compte créé avec succès ! Vous pouvez vous connecter.");
+                switchAuthMode();
+            } else {
+                // CONNEXION (Login)
+                const user = users.find(u => u.email === email && u.password === password);
+                if (user) {
+                    // Accès autorisé : on cache la page de garde et on montre la bibliothèque
+                    document.getElementById('authPage').style.display = 'none';
+                    document.getElementById('mainContent').style.display = 'flex';
+                } else {
+                    alert("Email ou mot de passe incorrect.");
+                }
+            }
+        }
+
+        function logout() {
+            document.getElementById('authEmail').value = '';
+            document.getElementById('authPassword').value = '';
+            document.getElementById('authPage').style.display = 'flex';
+            document.getElementById('mainContent').style.display = 'none';
+            isAdminAuthenticated = false;
+            document.getElementById('adminSection').style.display = 'none';
+        }
+
+        // LE RESTE DU CODE (SANS AUCUN CHANGEMENT)
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) { document.getElementById('bookTitle').value = file.name.replace('.pdf', ''); }
+        });
+
+        function checkAdminPassword() {
+            const adminSection = document.getElementById('adminSection');
+            if (isAdminAuthenticated) {
+                adminSection.style.display = adminSection.style.display === 'block' ? 'none' : 'block';
+                if(adminSection.style.display === 'block') adminSection.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            const password = prompt("Veuillez saisir le mot de passe secret :");
+            if (password === "admin123") {
+                isAdminAuthenticated = true;
+                adminSection.style.display = 'block';
+                adminSection.scrollIntoView({ behavior: 'smooth' });
+                alert("Connexion réussie !");
+            } else if (password !== null) { alert("Mot de passe incorrect."); }
+        }
+
+        function insertNewBook(event) {
+            event.preventDefault();
+            if (!isAdminAuthenticated) return;
+            const fileInput = document.getElementById('fileInput');
+            const coverInput = document.getElementById('coverInput');
+            const title = document.getElementById('bookTitle').value;
+            const lang = document.getElementById('bookLang').value;
+            const pdfFile = fileInput.files[0];
+            const coverFile = coverInput.files[0];
+            if (!pdfFile) return;
+
+            const readerPdf = new FileReader();
+            readerPdf.onload = function(e) {
+                const pdfDataUrl = e.target.result;
+                if (coverFile) {
+                    const readerCover = new FileReader();
+                    readerCover.onload = function(eCover) { saveAndRender(title, pdfDataUrl, eCover.target.result, lang, pdfFile.name); };
+                    readerCover.readAsDataURL(coverFile);
+                } else { saveAndRender(title, pdfDataUrl, "", lang, pdfFile.name); }
+            };
+            readerPdf.readAsDataURL(pdfFile);
+            fileInput.value = ''; coverInput.value = ''; document.getElementById('bookTitle').value = '';
+        }
+
+        function saveAndRender(title, pdfUrl, coverUrl, lang, fileName) {
+            catalog.push({ title, pdfUrl, coverUrl, lang, fileName });
+            localStorage.setItem('myScribdCatalog', JSON.stringify(catalog));
+            updateCatalogDisplay();
+            alert("Livre enregistré définitivement dans votre décor !");
+        }
+
+        function updateCatalogDisplay() {
+            const listFr = document.getElementById('list-fr');
+            const listEn = document.getElementById('list-en');
+            listFr.innerHTML = ''; listEn.innerHTML = '';
+            let hasFr = false; let hasEn = false;
+
+            catalog.forEach(book => {
+                const card = document.createElement('div');
+                card.className = 'book-card';
+                card.onclick = () => openReader(book.pdfUrl, book.title, book.fileName);
+                let coverHtml = book.coverUrl ? `<img src="${book.coverUrl}" class="book-cover-img" alt="Couverture">` : `<span class="default-cover">📘</span>`;
+                card.innerHTML = `<div class="cover-container">${coverHtml}</div><span class="book-title">${book.title}</span>`;
+                if (book.lang === 'fr') { listFr.appendChild(card); hasFr = true; } else { listEn.appendChild(card); hasEn = true; }
+            });
+            if (!hasFr) listFr.innerHTML = '<p class="no-results">L\'étagère française est vide. Ajoutez votre premier livre !</p>';
+            if (!hasEn) listEn.innerHTML = '<p class="no-results">The English shelf is empty. Add your first book!</p>';
+        }
+
+        function openReader(url, title, fileName) {
+            const readerSection = document.getElementById('readerSection');
+            document.getElementById('currentTitle').textContent = title;
+            document.getElementById('pdfViewer').src = url; 
+            const downloadLink = document.getElementById('downloadLink');
+            downloadLink.href = url; downloadLink.download = fileName; 
+            readerSection.style.display = 'block';
+            readerSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function closeReader() {
+            document.getElementById('pdfViewer').src = '';
+            document.getElementById('readerSection').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
